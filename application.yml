@@ -6,15 +6,12 @@ server:
   # The stop processing uses a timeout which provides a grace period during which existing requests will be allowed to complete but no new requests will be permitted
   shutdown: graceful
 
-# embedded database init, supports mysql too trough the 'mysql' spring profile
+# embedded database init, supports mysql too through the 'mysql' spring profile
 spring:
   sql:
     init:
       schema-locations: classpath*:db/hsqldb/schema.sql
       data-locations: classpath*:db/hsqldb/data.sql
-  sleuth:
-    sampler:
-      probability: 1.0
   cloud:
     config:
       # Allow the microservices to override the remote properties with their own System properties or config file
@@ -26,34 +23,15 @@ spring:
     hibernate:
       ddl-auto: none
 
-# Spring Boot 1.5 makes actuator secure by default
-management.security.enabled: false
-# Enable all Actuators and not only the two available by default /health and /info starting Spring Boot 2.0
-management.endpoints.web.exposure.include: "*"
-
-# Temporary hack required by the Spring Boot 2 / Spring Cloud Finchley branch
-# Waiting issue https://github.com/spring-projects/spring-boot/issues/13042
-spring.cloud.refresh.refreshable: false
-
-
 # Logging
 logging.level.org.springframework: INFO
 
-# Metrics
+# Actuator, Metrics & Tracing
 management:
-  endpoint:
-    metrics:
-      enabled: true
-    prometheus:
-      enabled: true
   endpoints:
     web:
       exposure:
         include: '*'
-  metrics:
-    export:
-      prometheus:
-        enabled: true
   tracing:
     sampling:
       probability: 1
@@ -68,8 +46,11 @@ eureka:
 spring:
   config:
     activate:
-      on-profile: chaos-monkey      
-management.endpoint.chaosmonkey.enabled: true
+      on-profile: chaos-monkey
+management:
+  endpoint:
+    chaosmonkey:
+      access: unrestricted
 chaos:
   monkey:
     enabled: true
